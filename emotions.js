@@ -987,6 +987,29 @@ window.EmotionEngine = (function () {
     };
   }
 
+  /**
+   * Stable live-preview analysis while the user types or dictates.
+   * Anchors the painting seed to the detected emotion signature + word bucket
+   * so the artwork evolves organically without flickering on every keystroke.
+   */
+  function analyzeLive(rawText, lang) {
+    const res = analyzeLocally(rawText, lang);
+    const sig = (res.emotions || []).map(e => e.id).join('|');
+    const bucket = Math.floor((rawText || '').trim().length / 26);
+    res.seed = hashString(sig + '::' + bucket) || res.seed;
+    res.isLive = true;
+    return res;
+  }
+
+  function suggestMedium(analysis) {
+    const top = analysis?.emotions?.[0];
+    if (!top) return 'watercolor';
+    if (top.stroke === 'drybrush' || top.id === 'overwhelming_chaos') return 'oil';
+    if (top.id === 'quiet_isolation' || top.id === 'reflective_wonder') return 'ink';
+    if (top.id === 'bittersweet_nostalgia' || top.id === 'tender_gratitude') return 'pastel';
+    return 'watercolor';
+  }
+
   async function analyze(rawText, lang, aiConfig) {
     if (aiConfig && aiConfig.provider && aiConfig.provider !== 'local' && aiConfig.apiKey && aiConfig.apiKey.trim()) {
       try {
@@ -1004,6 +1027,8 @@ window.EmotionEngine = (function () {
   return {
     analyze,
     analyzeLocally,
+    analyzeLive,
+    suggestMedium,
     EXAMPLE_DAYS,
     hashString
   };

@@ -1,115 +1,251 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="atelier">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Como foi o seu dia? — Diário de Pintura Emocional</title>
+  <title>PaintCraft — Como foi o seu dia?</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Subtle ambient watercolor sky wash that shifts with each painting's pigments -->
+  <!-- Studio atmospheric layers: sunlight shadow in Atelier mode / museum spotlight in Dark mode + pigment mist -->
+  <div class="studio-light-layer" aria-hidden="true"></div>
   <div id="ambientWash" class="ambient-wash" aria-hidden="true"></div>
 
-  <!-- Discreet top-right controls (mirrors the quiet corner icon from the demo) -->
-  <nav class="corner-controls" aria-label="Controles do diário">
-    <button id="langToggle" class="icon-btn text-pill" type="button" title="Alternar idioma (PT / EN)">PT</button>
-    <button id="aiBtn" class="icon-btn" type="button" title="Motor de análise (Local / IA)">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z" />
-        <path d="M19 3v3M20.5 4.5h-3M5 18v2.5M6.25 19.25h-2.5" />
-      </svg>
-      <span id="aiDot" class="status-dot" hidden></span>
-    </button>
-    <button id="galleryBtn" class="icon-btn" type="button" title="Dias guardados">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3.5" y="3.5" width="7" height="7" rx="1.2" />
-        <rect x="13.5" y="3.5" width="7" height="7" rx="1.2" />
-        <rect x="3.5" y="13.5" width="7" height="7" rx="1.2" />
-        <rect x="13.5" y="13.5" width="7" height="7" rx="1.2" />
-      </svg>
-      <span id="galleryBadge" class="badge-count" hidden>0</span>
-    </button>
-  </nav>
-
-  <main class="journal-shell">
-    <!-- VIEW 1: WRITING NOTEBOOK -->
-    <section id="writeView" class="view view-write">
-      <header class="journal-header">
-        <p id="dateDisplay" class="date-label"></p>
-        <h1 class="greeting-heading">
-          <span id="greetingLine"></span><br />
-          <span id="promptQuestion"></span>
-        </h1>
-        <p id="subtitleCopy" class="subtitle-copy"></p>
-      </header>
-
-      <div class="notebook-wrap">
-        <textarea
-          id="entryInput"
-          class="notebook-textarea"
-          rows="7"
-          spellcheck="true"
-          aria-label="Como foi o seu dia?"
-        ></textarea>
-
-        <div class="notebook-tools">
-          <span id="dictationStatus" class="dictation-status" aria-live="polite"></span>
-          <button id="micBtn" class="mic-btn" type="button" title="Ditar com voz">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="2.5" width="6" height="11" rx="3" />
-              <path d="M5 10.5a7 7 0 0 0 14 0" />
-              <line x1="12" y1="17.5" x2="12" y2="21.5" />
-              <line x1="9" y1="21.5" x2="15" y2="21.5" />
-            </svg>
-          </button>
-        </div>
+  <div class="app-shell">
+    <!-- TOP STUDIO BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="#" class="brand-mark" id="brandReset" title="Novo dia">
+          <span class="brand-swatch-dot" id="brandDot"></span>
+          <span class="brand-name">PaintCraft</span>
+        </a>
+        <span id="liveStatePill" class="live-state-pill" hidden></span>
       </div>
 
-      <div class="action-row">
-        <button id="paintBtn" class="primary-pill" type="button">
-          <span id="paintBtnLabel"></span>
+      <nav class="topbar-actions" aria-label="Controles do estúdio">
+        <button id="themeToggle" class="top-pill-btn" type="button" title="Alternar Atelier Claro / Galeria Noturna">
+          <span class="theme-icon" id="themeIcon" aria-hidden="true">☾</span>
+          <span id="themeLabel">Museu</span>
         </button>
-        <button id="exampleBtn" class="subtle-link" type="button"></button>
-      </div>
 
-      <div id="emptyCanvasPlaceholder" class="paper-stage empty-stage">
-        <p id="placeholderCopy" class="placeholder-copy"></p>
-      </div>
-    </section>
+        <button id="exhibitionBtn" class="top-pill-btn" type="button" title="Abrir Modo Exposição (MoMA)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+          </svg>
+          <span id="exhibitionLabel">Exposição</span>
+        </button>
 
-    <!-- VIEW 2: PAINTING & EMOTIONAL REFLECTION -->
-    <section id="resultView" class="view view-result" hidden>
-      <div class="paper-stage painting-stage" id="paintingStage">
-        <canvas id="paintingCanvas" class="painting-canvas"></canvas>
-        <div id="paintingVeil" class="painting-status-pill" hidden></div>
-      </div>
+        <div class="topbar-divider" aria-hidden="true"></div>
 
-      <div class="reflection-block" id="reflectionBlock">
-        <div class="title-row">
-          <h2 id="paintingTitle" class="painting-title"></h2>
-          <span id="engineTag" class="engine-tag" hidden></span>
+        <button id="langToggle" class="icon-btn text-pill" type="button" title="Alternar idioma (PT / EN)">PT</button>
+
+        <button id="aiBtn" class="icon-btn" type="button" title="Motor de análise (Local / IA)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z" />
+            <path d="M19 3v3M20.5 4.5h-3M5 18v2.5M6.25 19.25h-2.5" />
+          </svg>
+          <span id="aiDot" class="status-dot" hidden></span>
+        </button>
+
+        <button id="galleryBtn" class="icon-btn" type="button" title="Galeria e Mosaico de 30 Dias">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.2" />
+            <rect x="13.5" y="3.5" width="7" height="7" rx="1.2" />
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1.2" />
+            <rect x="13.5" y="13.5" width="7" height="7" rx="1.2" />
+          </svg>
+          <span id="galleryBadge" class="badge-count" hidden>0</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- MAIN ASYMMETRIC SPLIT STUDIO -->
+    <main class="studio-grid">
+      <!-- LEFT PANE: EDITORIAL NOTEBOOK + EMOTION READING -->
+      <section class="pane-journal">
+        <header class="journal-header">
+          <p id="dateDisplay" class="date-label"></p>
+          <h1 class="greeting-heading">
+            <span id="greetingLine"></span>
+            <span id="promptQuestion" class="greeting-question"></span>
+          </h1>
+          <p id="subtitleCopy" class="subtitle-copy"></p>
+        </header>
+
+        <div class="notebook-card">
+          <textarea
+            id="entryInput"
+            class="notebook-textarea"
+            rows="6"
+            spellcheck="true"
+            aria-label="Como foi o seu dia?"
+          ></textarea>
+
+          <div class="notebook-footer">
+            <div class="notebook-left-tools">
+              <button id="micBtn" class="voice-pill" type="button" title="Ditar com voz">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="2.5" width="6" height="11" rx="3" />
+                  <path d="M5 10.5a7 7 0 0 0 14 0" />
+                  <line x1="12" y1="17.5" x2="12" y2="21.5" />
+                </svg>
+                <span class="voice-bars" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i><i></i>
+                </span>
+                <span id="micLabel" class="voice-text">Ditar</span>
+              </button>
+
+              <label class="live-toggle" title="Pintar ao vivo enquanto você escreve">
+                <input id="liveCheckbox" type="checkbox" checked />
+                <span class="live-track"></span>
+                <span id="liveToggleLabel" class="live-label">Ao vivo</span>
+              </label>
+            </div>
+
+            <div class="notebook-right-tools">
+              <button id="exampleBtn" class="subtle-link" type="button"></button>
+              <button id="paintBtn" class="primary-pill" type="button">
+                <span id="paintBtnLabel"></span>
+              </button>
+            </div>
+          </div>
+          <p id="dictationStatus" class="dictation-status" aria-live="polite" hidden></p>
         </div>
-        <p id="paintingDesc" class="painting-desc"></p>
 
-        <p id="heardHeading" class="micro-heading"></p>
-        <ul id="emotionList" class="emotion-list"></ul>
+        <!-- EMOTION REFLECTION ("O QUE EU OUVI") -->
+        <section id="reflectionPanel" class="reflection-panel" hidden>
+          <div class="reflection-head">
+            <div>
+              <p id="editionMeta" class="micro-heading meta-edition"></p>
+              <h2 id="paintingTitle" class="painting-title"></h2>
+            </div>
+            <span id="engineTag" class="engine-tag" hidden></span>
+          </div>
+          <p id="paintingDesc" class="painting-desc"></p>
+
+          <div class="heard-header-row">
+            <p id="heardHeading" class="micro-heading"></p>
+            <button id="clearFocusBtn" class="subtle-link tiny-link" type="button" hidden></button>
+          </div>
+          <ul id="emotionList" class="emotion-list"></ul>
+          <p id="resultNotice" class="gentle-notice" hidden></p>
+        </section>
+
+        <!-- QUIET EMPTY HINT BEFORE FIRST ENTRY -->
+        <section id="emptyGuidance" class="empty-guidance">
+          <p id="emptyGuidanceText"></p>
+        </section>
+      </section>
+
+      <!-- RIGHT PANE: TACTILE EASEL, PORCELAIN PALETTE & MEDIUM CONTROLS -->
+      <section class="pane-easel">
+        <div class="easel-stage">
+          <div class="deckle-frame" id="deckleFrame">
+            <canvas id="paintingCanvas" class="painting-canvas"></canvas>
+            <div id="emptyCanvasOverlay" class="empty-canvas-overlay">
+              <p id="placeholderCopy" class="placeholder-copy"></p>
+            </div>
+            <div id="paintingVeil" class="painting-status-pill" hidden></div>
+          </div>
+
+          <!-- SCULPTED 3D PORCELAIN WATERCOLOR PALETTE TRAY -->
+          <div class="porcelain-section">
+            <div id="porcelainTray" class="porcelain-tray" role="group" aria-label="Paleta de pigmentos emocionais">
+              <!-- 4 porcelain wells populated dynamically -->
+            </div>
+            <p id="paletteHint" class="palette-hint"></p>
+          </div>
+
+          <!-- 4 ART MEDIUM SELECTOR + INTENSITY SLIDER -->
+          <div class="studio-controls-bar">
+            <div class="medium-pills" id="mediumPills" role="radiogroup" aria-label="Técnica artística">
+              <button class="medium-pill is-active" type="button" data-medium="watercolor">Aquarela</button>
+              <button class="medium-pill" type="button" data-medium="oil">Óleo</button>
+              <button class="medium-pill" type="button" data-medium="ink">Nanquim</button>
+              <button class="medium-pill" type="button" data-medium="pastel">Pastel</button>
+            </div>
+
+            <div class="intensity-control">
+              <label id="intensityLabel" for="intensityRange" class="micro-label"></label>
+              <input id="intensityRange" class="tactile-slider" type="range" min="30" max="100" value="74" />
+              <span id="intensityValue" class="slider-val">0.7</span>
+            </div>
+          </div>
+
+          <!-- EASEL ACTION BAR -->
+          <div class="easel-actions" id="easelActions">
+            <button id="keepBtn" class="primary-pill" type="button" disabled></button>
+            <button id="replayBtn" class="subtle-link" type="button" disabled></button>
+            <button id="downloadBtn" class="subtle-link" type="button" disabled></button>
+            <button id="anotherBtn" class="subtle-link" type="button" disabled></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER: CONTINUOUS "30 DIAS EM AQUARELA" WATERCOLOR HORIZON RIBBON -->
+    <footer class="horizon-footer">
+      <div class="horizon-label-wrap">
+        <span id="horizonTitle" class="horizon-title">30 Dias em Aquarela</span>
+        <button id="openMosaicBtn" class="subtle-link tiny-link" type="button"></button>
+      </div>
+      <div class="horizon-track" id="horizonTrack">
+        <div id="horizonDays" class="horizon-days" aria-hidden="true"></div>
+        <canvas id="horizonCanvas" class="horizon-canvas"></canvas>
+        <div id="horizonHitLayer" class="horizon-hit-layer"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- FULL-SCREEN MOMA DARK EXHIBITION OVERLAY -->
+  <div id="exhibitionOverlay" class="exhibition-overlay" hidden aria-hidden="true">
+    <div class="exhibition-spotlight" aria-hidden="true"></div>
+
+    <header class="exhibition-topbar">
+      <span class="brand-name exhibition-brand">PaintCraft</span>
+      <div class="exhibition-top-actions">
+        <button id="exhibitionDownloadBtn" class="ex-ghost-btn" type="button"></button>
+        <button id="closeExhibitionBtn" class="ex-ghost-btn" type="button" aria-label="Fechar exposição">✕</button>
+      </div>
+    </header>
+
+    <div class="exhibition-center">
+      <button id="exPrevBtn" class="ex-nav-btn" type="button" aria-label="Obra anterior">‹</button>
+
+      <div class="exhibition-artwork-col">
+        <div class="exhibition-canvas-wrap">
+          <canvas id="exhibitionCanvas" class="exhibition-canvas"></canvas>
+        </div>
+
+        <!-- SMOKED GLASS CURATORIAL PLACARD (MoMA / Tate Modern) -->
+        <div class="museum-placard">
+          <p id="exPlacardMeta" class="placard-meta"></p>
+          <h2 id="exPlacardTitle" class="placard-title"></h2>
+          <p id="exPlacardDesc" class="placard-desc"></p>
+          <div id="exEmotionCapsules" class="placard-capsules"></div>
+        </div>
+
+        <button id="exWriteBtn" class="ex-voice-pill" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2.5" width="6" height="11" rx="3" />
+            <path d="M5 10.5a7 7 0 0 0 14 0" />
+            <line x1="12" y1="17.5" x2="12" y2="21.5" />
+          </svg>
+          <span id="exWriteLabel">Contar meu dia</span>
+        </button>
       </div>
 
-      <div class="action-row result-actions">
-        <button id="keepBtn" class="primary-pill" type="button"></button>
-        <button id="downloadBtn" class="subtle-link" type="button"></button>
-        <button id="replayBtn" class="subtle-link" type="button"></button>
-        <button id="anotherBtn" class="subtle-link" type="button"></button>
-      </div>
+      <button id="exNextBtn" class="ex-nav-btn" type="button" aria-label="Próxima obra">›</button>
+    </div>
 
-      <p id="resultNotice" class="gentle-notice" hidden></p>
-    </section>
-  </main>
+    <!-- NEIGHBORING FRAMED MINIATURES CAROUSEL ALONG MUSEUM FLOOR -->
+    <div id="exGalleryStrip" class="exhibition-strip"></div>
+  </div>
 
-  <!-- GALLERY DRAWER: KEPT DAYS -->
+  <!-- GALLERY & 30-DAY MONTHLY MOSAIC DRAWER -->
   <div id="galleryBackdrop" class="drawer-backdrop" hidden></div>
   <aside id="galleryDrawer" class="drawer" aria-hidden="true">
     <header class="drawer-header">
@@ -124,10 +260,16 @@
         </svg>
       </button>
     </header>
+
+    <div class="drawer-tabs" role="tablist">
+      <button id="tabGallery" class="drawer-tab is-active" type="button" role="tab" aria-selected="true"></button>
+      <button id="tabMosaic" class="drawer-tab" type="button" role="tab" aria-selected="false"></button>
+    </div>
+
     <div id="galleryBody" class="drawer-body"></div>
   </aside>
 
-  <!-- AI ENGINE MODAL (OPTIONAL API KEY FOR LIVE LLM NUANCE) -->
+  <!-- OPTIONAL AI ENGINE MODAL -->
   <div id="aiBackdrop" class="modal-backdrop" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
       <header class="modal-header">
