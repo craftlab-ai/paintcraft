@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Como foi o seu dia? — Diário de Pintura Emocional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle ambient watercolor sky wash that shifts with each painting's pigments -->
+  <div id="ambientWash" class="ambient-wash" aria-hidden="true"></div>
+
+  <!-- Discreet top-right controls (mirrors the quiet corner icon from the demo) -->
+  <nav class="corner-controls" aria-label="Controles do diário">
+    <button id="langToggle" class="icon-btn text-pill" type="button" title="Alternar idioma (PT / EN)">PT</button>
+    <button id="aiBtn" class="icon-btn" type="button" title="Motor de análise (Local / IA)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z" />
+        <path d="M19 3v3M20.5 4.5h-3M5 18v2.5M6.25 19.25h-2.5" />
+      </svg>
+      <span id="aiDot" class="status-dot" hidden></span>
+    </button>
+    <button id="galleryBtn" class="icon-btn" type="button" title="Dias guardados">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3.5" y="3.5" width="7" height="7" rx="1.2" />
+        <rect x="13.5" y="3.5" width="7" height="7" rx="1.2" />
+        <rect x="3.5" y="13.5" width="7" height="7" rx="1.2" />
+        <rect x="13.5" y="13.5" width="7" height="7" rx="1.2" />
+      </svg>
+      <span id="galleryBadge" class="badge-count" hidden>0</span>
+    </button>
+  </nav>
+
+  <main class="journal-shell">
+    <!-- VIEW 1: WRITING NOTEBOOK -->
+    <section id="writeView" class="view view-write">
+      <header class="journal-header">
+        <p id="dateDisplay" class="date-label"></p>
+        <h1 class="greeting-heading">
+          <span id="greetingLine"></span><br />
+          <span id="promptQuestion"></span>
+        </h1>
+        <p id="subtitleCopy" class="subtitle-copy"></p>
+      </header>
+
+      <div class="notebook-wrap">
+        <textarea
+          id="entryInput"
+          class="notebook-textarea"
+          rows="7"
+          spellcheck="true"
+          aria-label="Como foi o seu dia?"
+        ></textarea>
+
+        <div class="notebook-tools">
+          <span id="dictationStatus" class="dictation-status" aria-live="polite"></span>
+          <button id="micBtn" class="mic-btn" type="button" title="Ditar com voz">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="2.5" width="6" height="11" rx="3" />
+              <path d="M5 10.5a7 7 0 0 0 14 0" />
+              <line x1="12" y1="17.5" x2="12" y2="21.5" />
+              <line x1="9" y1="21.5" x2="15" y2="21.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="paintBtn" class="primary-pill" type="button">
+          <span id="paintBtnLabel"></span>
+        </button>
+        <button id="exampleBtn" class="subtle-link" type="button"></button>
+      </div>
+
+      <div id="emptyCanvasPlaceholder" class="paper-stage empty-stage">
+        <p id="placeholderCopy" class="placeholder-copy"></p>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PAINTING & EMOTIONAL REFLECTION -->
+    <section id="resultView" class="view view-result" hidden>
+      <div class="paper-stage painting-stage" id="paintingStage">
+        <canvas id="paintingCanvas" class="painting-canvas"></canvas>
+        <div id="paintingVeil" class="painting-status-pill" hidden></div>
+      </div>
+
+      <div class="reflection-block" id="reflectionBlock">
+        <div class="title-row">
+          <h2 id="paintingTitle" class="painting-title"></h2>
+          <span id="engineTag" class="engine-tag" hidden></span>
+        </div>
+        <p id="paintingDesc" class="painting-desc"></p>
+
+        <p id="heardHeading" class="micro-heading"></p>
+        <ul id="emotionList" class="emotion-list"></ul>
+      </div>
+
+      <div class="action-row result-actions">
+        <button id="keepBtn" class="primary-pill" type="button"></button>
+        <button id="downloadBtn" class="subtle-link" type="button"></button>
+        <button id="replayBtn" class="subtle-link" type="button"></button>
+        <button id="anotherBtn" class="subtle-link" type="button"></button>
+      </div>
+
+      <p id="resultNotice" class="gentle-notice" hidden></p>
+    </section>
+  </main>
+
+  <!-- GALLERY DRAWER: KEPT DAYS -->
+  <div id="galleryBackdrop" class="drawer-backdrop" hidden></div>
+  <aside id="galleryDrawer" class="drawer" aria-hidden="true">
+    <header class="drawer-header">
+      <div>
+        <p id="gallerySubLabel" class="micro-heading"></p>
+        <h3 id="galleryTitle" class="drawer-title"></h3>
+      </div>
+      <button id="closeGalleryBtn" class="icon-btn" type="button" aria-label="Fechar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="18" y1="6" x2="6" y2="18" />
+        </svg>
+      </button>
+    </header>
+    <div id="galleryBody" class="drawer-body"></div>
+  </aside>
+
+  <!-- AI ENGINE MODAL (OPTIONAL API KEY FOR LIVE LLM NUANCE) -->
+  <div id="aiBackdrop" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+      <header class="modal-header">
+        <div>
+          <p id="aiModalSub" class="micro-heading"></p>
+          <h3 id="aiModalTitle" class="drawer-title"></h3>
+        </div>
+        <button id="closeAiBtn" class="icon-btn" type="button" aria-label="Fechar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+      </header>
+      <p id="aiModalDesc" class="modal-desc"></p>
+
+      <div class="form-field">
+        <label id="providerLabel" for="providerSelect"></label>
+        <select id="providerSelect" class="paper-input">
+          <option value="local">Motor Emocional Local (Instantâneo · Sem chave)</option>
+          <option value="gemini">Google Gemini API</option>
+          <option value="anthropic">Anthropic Claude API</option>
+          <option value="openai">OpenAI API</option>
+        </select>
+      </div>
+
+      <div id="apiKeyGroup" class="api-key-group" hidden>
+        <div class="form-field">
+          <label id="apiKeyLabel" for="apiKeyInput"></label>
+          <input id="apiKeyInput" type="password" class="paper-input" autocomplete="off" placeholder="sk-... / AIza..." />
+        </div>
+        <div class="form-field">
+          <label id="modelLabel" for="modelInput"></label>
+          <input id="modelInput" type="text" class="paper-input" placeholder="" />
+        </div>
+        <p id="privacyHint" class="privacy-hint"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button id="saveAiBtn" class="primary-pill" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="emotions.js"></script>
+  <script src="watercolor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
